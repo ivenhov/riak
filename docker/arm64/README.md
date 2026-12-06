@@ -41,8 +41,15 @@ Use the image as the Intel image:
 docker/arm64/test/compare.sh
 ```
 
-The script runs the same tests on the Intel image and on the arm64 image, and then compares the outputs. The exit
-code is 1 if an output is different. The Docker host must run `linux/amd64` containers.
+The script pulls `docker-registry.om.cardifflab/riak/riak-kv:ubuntu-2.2.3` for `linux/amd64` and for `linux/arm64`.
+It runs the same tests on the two images, and then compares the outputs. The exit code is 1 if an output is
+different. The Docker host must run `linux/amd64` containers.
+
+To test a new build before you publish it:
+
+```sh
+ARM_IMAGE=riak-kv:2.2.3-arm64 docker/arm64/test/compare.sh
+```
 
 | Comparison | Content | Result of the last run |
 |---|---|---|
@@ -52,9 +59,13 @@ code is 1 if an output is different. The Docker host must run `linux/amd64` cont
 
 Variables:
 
-- `INTEL_IMAGE`: the Intel image. The default is the copy in `docker-registry.om.cardifflab`, by digest.
-- `ARM_IMAGE`: the arm64 image. The default is `riak-kv:2.2.3-arm64`.
+- `IMAGE`: the tag that has the two platforms. The default is `docker-registry.om.cardifflab/riak/riak-kv:ubuntu-2.2.3`.
+- `INTEL_IMAGE`: a local amd64 image to use as the Intel image. The script then does not pull `IMAGE` for `linux/amd64`.
+- `ARM_IMAGE`: a local arm64 image to use as the arm64 image. The script then does not pull `IMAGE` for `linux/arm64`.
 - `OUT_DIR`: the directory for the outputs. The default is a new temporary directory.
+
+The script keeps the pulled images as the local tags `riak-kv-compare:intel` and `riak-kv-compare:arm`. After a run,
+the local tag of `IMAGE` is the arm64 image.
 
 The tests use the host ports 21098, 21198, 21298, 22098, 22198, 22298, 23098 and 24098.
 

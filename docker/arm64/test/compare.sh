@@ -1,11 +1,25 @@
 #!/bin/bash
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
-# A digest, because a tag of an index has one local image, and a pull for the other platform replaces it.
-INTEL=${INTEL_IMAGE:-docker-registry.om.cardifflab/riak/riak-kv@sha256:96bb09429727e42e527c4d1c64e2ae68967e4abec6ac3a0f85f70e0b05faa750}
-ARM=${ARM_IMAGE:-riak-kv:2.2.3-arm64}
+IMAGE=${IMAGE:-docker-registry.om.cardifflab/riak/riak-kv:ubuntu-2.2.3}
 OUT=${OUT_DIR:-$(mktemp -d)}
 mkdir -p "$OUT"
+
+# The tag of an index has one local image, and a pull for the other platform replaces it.
+# Thus each platform gets a local tag of its own before the tests start.
+fetch() {
+    docker pull -q --platform "$1" "$IMAGE" > /dev/null && docker tag "$IMAGE" "$2" && echo "$2"
+}
+arch() { docker image inspect --format '{{.Architecture}}' "$1" 2> /dev/null; }
+
+INTEL=${INTEL_IMAGE:-$(fetch linux/amd64 riak-kv-compare:intel)} || { echo "pull of $IMAGE for linux/amd64 failed" >&2; exit 2; }
+ARM=${ARM_IMAGE:-$(fetch linux/arm64 riak-kv-compare:arm)} || { echo "pull of $IMAGE for linux/arm64 failed" >&2; exit 2; }
+if [ "$(arch "$INTEL")" != amd64 ] || [ "$(arch "$ARM")" != arm64 ]; then
+    echo "$INTEL must be a local amd64 image and $ARM a local arm64 image" >&2
+    exit 2
+fi
+echo "intel: $INTEL $(docker image inspect --format '{{.Id}}' "$INTEL" | cut -c8-19)"
+echo "arm:   $ARM $(docker image inspect --format '{{.Id}}' "$ARM" | cut -c8-19)"
 
 # Erlang R16 has no HiPE for arm64, so the arm64 image has no hipe and edoc applications.
 tree() {
