@@ -1,0 +1,14 @@
+diff --git a/c_src/build_deps.sh b/c_src/build_deps.sh
+index 336be0b..9414142 100755
+--- a/c_src/build_deps.sh
++++ b/c_src/build_deps.sh
+@@ -69,6 +69,9 @@ case "$1" in
+ 
+         if [ ! -d snappy-$SNAPPY_VSN ]; then
+             tar -xzf snappy-$SNAPPY_VSN.tar.gz
++            if [ -f /usr/share/misc/config.guess ]; then
++                cp /usr/share/misc/config.guess /usr/share/misc/config.sub snappy-$SNAPPY_VSN/
++            fi
+             (cd snappy-$SNAPPY_VSN && ./configure --disable-shared --prefix=$BASEDIR/system --libdir=$BASEDIR/system/lib --with-pic)
+         fi
+ 

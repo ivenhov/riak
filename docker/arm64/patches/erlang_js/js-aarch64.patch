@@ -1,0 +1,34 @@
+diff --git a/js/src/config/Linux_All.mk b/js/src/config/Linux_All.mk
+index b9f0565..a1cfb89 100644
+--- a/js/src/config/Linux_All.mk
++++ b/js/src/config/Linux_All.mk
+@@ -79,6 +79,10 @@ OS_LIBS = -lm -lc
+ ASFLAGS += -x assembler-with-cpp
+ 
+ 
++ifeq ($(CPU_ARCH),aarch64)
++OS_CFLAGS += -DPIC -fPIC
++endif
++
+ ifeq ($(CPU_ARCH),alpha)
+ 
+ # Ask the C compiler on alpha linux to let us work with denormalized
+diff --git a/js/src/jslock.c b/js/src/jslock.c
+index 19a980d..8e53936 100644
+--- a/js/src/jslock.c
++++ b/js/src/jslock.c
+@@ -123,6 +123,14 @@ js_CompareAndSwap(jsword *w, jsword ov, jsword nv)
+ #endif
+ }
+ 
++#elif defined(__GNUC__) && defined(__aarch64__)
++
++static JS_INLINE int
++js_CompareAndSwap(jsword *w, jsword ov, jsword nv)
++{
++    return __sync_bool_compare_and_swap(w, ov, nv);
++}
++
+ #elif defined(__GNUC__) && defined(__i386__)
+ 
+ /* Note: This fails on 386 cpus, cmpxchgl is a >= 486 instruction */
