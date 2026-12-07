@@ -93,6 +93,8 @@ EXPOSE 8098
 VOLUME /var/log/riak
 VOLUME /var/lib/riak
 COPY --from=intel /usr/lib/riak/riak-cluster.sh /usr/lib/riak/riak-cluster.sh
+# The service command uses it, and the Basho package that installs it is not in this build.
+COPY --from=intel /etc/init.d/riak /etc/init.d/riak
 COPY --from=intel /etc/riak/prestart.d /etc/riak/prestart.d
 COPY --from=intel /etc/riak/poststart.d /etc/riak/poststart.d
 RUN mkdir -p /etc/riak/schemas

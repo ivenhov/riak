@@ -16,8 +16,8 @@ This directory builds a Docker image of Riak KV 2.2.3 for `linux/arm64`. The ima
 docker build --platform linux/arm64 -t riak-kv:2.2.3-arm64 docker/arm64
 ```
 
-The build copies Solr, riak_explorer and the start scripts from the Intel image. These files do not depend on the
-processor. The default source is a copy of `basho/riak-kv:ubuntu-2.2.3` in the registry
+The build copies Solr, riak_explorer, the start scripts and `/etc/init.d/riak` from the Intel image. These files do not
+depend on the processor. The default source is a copy of `basho/riak-kv:ubuntu-2.2.3` in the registry
 `docker-registry.om.cardifflab`. To use Docker Hub, add `--build-arg INTEL_IMAGE=basho/riak-kv:ubuntu-2.2.3`.
 
 The build compiles Erlang `OTP_R16B02_basho10` and Riak `riak-2.2.3` from the source on GitHub. The Dockerfile pins
